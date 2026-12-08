@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El mundo de mi Ikigai</title>
+<meta name="claude:search" content="Juego de rol de fantasía medieval en forma de mapa interactivo. El jugador recorre cuatro regiones y una ciudad central, escribe sus respuestas en paneles de pergamino y completa una misión y una presentación final. Aspecto de cartografía antigua; parecido a un mapa de videojuego de mundo abierto o a un diario ilustrado.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra+SC&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{--vel:#e9dcc0;--fld:#f2e8cc;--ink:#2b1d12;--ox:#7b2d26;--vd:#3f6b5e;--oc:#a8793a;--ln:#9a845a;--wood:#241912;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 .8 0 0 0 -.28'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+--corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' fill='none' stroke='%232b1d12'%3E%3Cpath d='M3 44V12Q3 3 12 3H44M9 44V17Q9 9 17 9H44' stroke-width='1.2'/%3E%3Cpath d='M16 16q9 0 9 9M16 16q0 9 9 9' stroke-width='1'/%3E%3Ccircle cx='15' cy='15' r='3' fill='%237b2d26' stroke='none'/%3E%3C/svg%3E");
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--vel:#d9c9a3;--fld:#e8dcb9}}
+:root[data-theme="dark"]{--vel:#d9c9a3;--fld:#e8dcb9}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--wood);font-family:'IM Fell English',Georgia,serif;color:var(--ink)}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);padding:8px 12px 7px;background:var(--wood);border-bottom:1px solid var(--oc);box-shadow:0 3px 0 var(--wood),0 4px 0 var(--oc)}
+.hx{text-align:center}
+h1{margin:0;font:400 clamp(20px,4.6vw,40px)/1.05 'Almendra SC',Georgia,serif;color:var(--vel);letter-spacing:.14em}
+header p{margin:3px 0 0;font-style:italic;color:#c9b88f;font-size:clamp(13px,2.3vw,18px)}
+.fl{width:clamp(40px,12vw,120px);height:20px;color:var(--oc);flex:none}.fl.r{transform:scaleX(-1)}
+#mw{flex:1;min-height:0;position:relative;background:var(--wood)}
+#mw::after{content:'';position:absolute;inset:0;background:var(--grain);pointer-events:none}
+svg#map{width:100%;height:100%;display:block}
+.reg{cursor:pointer;outline:none}.reg .glow{opacity:0;transition:opacity .25s}
+.reg:hover .glow,.reg:focus-visible .glow{opacity:1}.reg:hover .ban rect:first-child{fill:#f5ecd2}
+.next .glow{opacity:1;stroke-dasharray:7 7;animation:mr 1.6s linear infinite}@keyframes mr{to{stroke-dashoffset:-14}}
+.ban text{font:400 14px 'Almendra SC',Georgia,serif;letter-spacing:.06em;fill:#2b1d12}.ban use{color:#2b1d12}
+#b-ikigai rect:first-of-type{fill:#7b2d26}#b-ikigai rect+rect{stroke:#e9dcc0}#b-ikigai text{fill:#e9dcc0}#b-ikigai use{color:#e9dcc0}
+.ck{display:none}.done .ck{display:inline}
+.rd{fill:none;stroke:#2b1d12;stroke-width:2.4;stroke-dasharray:1 7;stroke-linecap:round}.rd.on{stroke:#7b2d26;stroke-width:3.5;stroke-dasharray:none}
+#wv{animation:wv 6s linear infinite}@keyframes wv{to{transform:translateX(20px)}}
+.beam{animation:bm 3s ease-in-out infinite alternate}@keyframes bm{from{opacity:.1}to{opacity:.55}}
+.lt{animation:bm 1.8s ease-in-out infinite alternate}.fall{stroke-dasharray:6 5;animation:fl .8s linear infinite}@keyframes fl{to{stroke-dashoffset:-11}}
+.sm{animation:sm 4s ease-out infinite}@keyframes sm{from{transform:translateY(0);opacity:.7}to{transform:translateY(-22px);opacity:0}}
+.fly{animation:fy 7s ease-in-out infinite alternate}@keyframes fy{to{transform:translate(-45px,14px)}}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(92%,640px);box-sizing:border-box;padding:6px 18px;background:var(--vel);color:var(--ink);border:1px solid var(--ink);box-shadow:0 0 0 2px var(--vel),0 0 0 3px var(--ln);font-style:italic;font-size:clamp(13px,2.4vw,17px);text-align:center;pointer-events:none;z-index:1}
+#dock{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center;padding:8px 10px;background:var(--wood);border-top:1px solid var(--oc);box-shadow:0 -3px 0 var(--wood),0 -4px 0 var(--oc)}
+.btn{font:400 15px 'Almendra SC',Georgia,serif;letter-spacing:.06em;color:var(--vel);background:var(--ox);border:1px solid #3d120f;border-radius:2px;padding:9px 16px;min-height:42px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--ox),inset 0 0 0 3px #c9a24f}
+.btn:hover{background:#8f3a31}.btn.alt{background:var(--vel);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--vel),inset 0 0 0 3px var(--ln)}.btn.alt:hover{background:var(--fld)}.btn[hidden]{display:none}
+.bi{width:18px;height:18px;vertical-align:-4px;margin-right:8px}
+.gem{width:46px;height:46px;border-radius:50%;border:1px solid var(--oc);background:transparent;color:var(--oc);padding:9px;cursor:pointer;box-shadow:inset 0 0 0 3px var(--wood),inset 0 0 0 4px #6b5230;transition:background .3s}
+.gem .bi{width:100%;height:100%;margin:0;vertical-align:top}.gem.done{background:var(--oc);color:var(--wood);box-shadow:inset 0 0 0 3px var(--oc),inset 0 0 0 4px var(--wood)}
+#pg{display:flex;align-items:center;gap:8px;color:#c9b88f;font-size:16px;font-style:italic}#bar{width:90px;height:8px;border:1px solid var(--oc);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--oc);transition:width .6s}
+#ov{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(20,13,8,.84)}#ov.on{display:flex}
+.sheet{position:relative;width:min(780px,100%);max-height:100%;display:flex;box-shadow:0 18px 50px #000a;animation:op .35s ease-out}
+@keyframes op{from{transform:translateY(24px);opacity:0}}
+.sheet::before{content:'';position:absolute;inset:8px;border:1px solid var(--ink);pointer-events:none;z-index:1}
+.cn{position:absolute;width:46px;height:46px;background:var(--corner);z-index:2;pointer-events:none}.cn.a{left:3px;top:3px}.cn.b{right:3px;top:3px;transform:scaleX(-1)}.cn.c{left:3px;bottom:3px;transform:scaleY(-1)}.cn.d{right:3px;bottom:3px;transform:scale(-1)}
+.book{flex:1;overflow:auto;box-sizing:border-box;padding:clamp(26px,5vw,44px) clamp(24px,6vw,52px);background:var(--grain),var(--vel);border:1px solid var(--ink)}
+.book.letter::after{content:'';display:block;width:54px;height:54px;margin:26px auto 0;border-radius:50%;background:var(--ox);box-shadow:inset 0 0 0 4px var(--ox),inset 0 0 0 5px #c9a24f}
+.hd{display:flex;flex-direction:column;align-items:center;gap:10px}
+.emb{width:64px;height:64px;box-sizing:border-box;padding:12px;color:var(--ox);border:1px solid var(--ox);border-radius:50%;box-shadow:inset 0 0 0 3px var(--vel),inset 0 0 0 4px var(--ox)}
+.book h2{margin:0;text-align:center;font:400 clamp(22px,4.4vw,32px)/1.15 'Almendra SC',Georgia,serif;letter-spacing:.1em;color:var(--ink)}
+.orn{display:block;width:150px;height:18px;margin:8px auto 4px;color:var(--ln)}
+.book h3{font:400 21px 'Almendra SC',Georgia,serif;letter-spacing:.08em;text-align:center;color:var(--ox);margin:30px 0 4px;border-top:1px solid var(--ln);padding-top:18px}
+.book h4{margin:0 0 4px;font:400 17px 'Almendra SC',Georgia,serif;letter-spacing:.06em;color:var(--ox)}.book h4 .bi{margin-right:8px}
+.desc{text-align:center;font-style:italic;font-size:18px;margin:6px 0 12px}
+label.q{display:block;font-size:19px;font-style:italic;line-height:1.3;margin:20px 0 6px}
+textarea,input.f{width:100%;box-sizing:border-box;color:var(--ink);background:repeating-linear-gradient(transparent 0,transparent 27px,#bba984 27px,#bba984 28px) local,var(--fld);border:1px solid var(--ln);border-radius:2px;padding:4px 12px;font:inherit;font-size:18px;line-height:28px;min-height:90px;resize:vertical}input.f{min-height:44px;background:var(--fld)}
+textarea[readonly],input.f:disabled{background-color:transparent;border-style:dashed;resize:none;opacity:1;color:var(--ink)}
+:focus-visible{outline:2px solid #c9a24f;outline-offset:2px}.book :focus-visible{outline-color:var(--ox)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.sum{border-left:2px solid var(--ox);padding:2px 0 6px 14px;margin:14px 0;white-space:pre-wrap}.sum p{margin:6px 0}.sum small{opacity:.85}.emp{font-style:italic}
+#toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:20;background:var(--vel);color:var(--ink);border:1px solid var(--ink);box-shadow:0 0 0 3px var(--vel),0 0 0 4px var(--ink);padding:10px 20px;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+#sheet{display:none}
+@media print{html,body{background:#fff;height:auto}#app,#ov,#toast{display:none!important}#sheet{display:block;font-family:Georgia,serif;color:#222;padding:10mm}#sheet h1{color:#5a2d0c;font-size:24pt;text-align:center}#sheet h2{color:#5a2d0c;border-bottom:1px solid #b89c5c;margin-top:18pt;break-after:avoid}#sheet p{white-space:pre-wrap;margin:6pt 0;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></g><symbol id="i-pasion" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h24M7 24c1-4 5-6 9-6s8 2 9 6"/><path d="M16 18V9M16 9c-3-3-6-3-8-2M16 9c3-3 6-3 8-2M16 9c-2-4-4-5-7-5M16 9c2-4 4-5 7-5"/><path d="M5 29c3-2 5 2 8 0s5 2 8 0 5 2 6 0"/></symbol><symbol id="i-talento" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27L12 9l5 9 3-5 9 14z"/><path d="M12 9l-3 5 3 2 2-2zM12 9V3l6 2-6 2"/></symbol><symbol id="i-necesidades" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 29V15M16 21l-5-4M16 18l5-4"/><path d="M16 3c-6 3-8 8-5 12 2 3 8 3 10 0 3-4 1-9-5-12z"/><path d="M8 29h16"/></symbol><symbol id="i-oportunidades" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 28V12h18v16M5 12V6h4v3h3V6h4v3h3V6h4v6M13 28v-7a3 3 0 0 1 6 0v7"/></symbol><symbol id="i-ikigai" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></symbol><symbol id="i-mision" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M27 5l-1 6L13 24l-5-5L21 6z"/><path d="M10 22l-4 4M7 17l8 8"/></symbol><symbol id="i-destino" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h15v17a3 3 0 0 0 3 3H11a3 3 0 0 1-3-3V9a3 3 0 0 1 2-3zM25 23V6M14 12h7M14 16h7"/></symbol><symbol id="i-libro" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8c-3-2-8-2-12-1v18c4-1 9-1 12 1 3-2 8-2 12-1V7c-4-1-9-1-12 1zM16 8v18"/></symbol><symbol id="i-lock" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="14" width="18" height="13" rx="2"/><path d="M11 14v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="orn" viewBox="0 0 120 20" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M2 10H50M70 10h48M30 6h20M70 6h20M30 14h20M70 14h20"/><path d="M60 3l7 7-7 7-7-7z"/><circle cx="50" cy="10" r="1.8"/><circle cx="70" cy="10" r="1.8"/></symbol></defs></svg>
+<div id="app">
+<header><svg class="fl" aria-hidden="true"><use href="#orn"/></svg><div class="hx"><h1>EL MUNDO DE MI IKIGAI</h1><p>Cada camino revela una parte de quién eres</p></div><svg class="fl r" aria-hidden="true"><use href="#orn"/></svg></header>
+<div id="mw">
+<svg id="map" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa con cuatro regiones y la ciudad de Ikigai">
+<defs>
+<pattern id="wp" width="20" height="14" patternUnits="userSpaceOnUse"><path d="M0 8q5-6 10 0t10 0" fill="none" stroke="#a9c8cc" stroke-opacity=".5" stroke-width="1"/></pattern>
+<filter id="ro"><feTurbulence baseFrequency=".03" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="12"/></filter>
+<path id="land" d="M420 40C520 10 700 20 900 40C980 90 990 200 960 280C990 360 985 520 940 600C800 635 600 630 420 625C250 630 120 610 50 560C20 480 30 400 80 350C200 330 300 300 380 250C400 150 380 90 420 40Z"/>
+<g id="tree"><path d="M0-22L9-4H4L11 8H-11L-4-4H-9Z" fill="#628452" stroke="#2b1d12" stroke-width=".8"/><path d="M0-22V8M-5 0L-8 5M5 0L8 5" stroke="#2b1d12" stroke-width=".5" fill="none"/><rect x="-1.5" y="8" width="3" height="5" fill="#5b4326"/></g>
+<g id="palm"><path d="M0 8Q3-6 0-16" stroke="#2b1d12" stroke-width="2.2" fill="none"/><path d="M0-16Q-12-22-16-12M0-16Q12-22 16-12M0-16Q-6-28-12-26M0-16Q6-28 12-26" stroke="#3f6b5e" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="mtn"><path d="M-30 0L0-46L30 0Z" fill="#c9bda5" stroke="#2b1d12"/><path d="M0-46L30 0H11L5-24Z" fill="#9a8c75"/><path d="M-20-3L-11-20M-13-3L-6-14M-6-3L-1-8" stroke="#2b1d12" stroke-width=".6"/><path d="M0-46L-10-27L-3-31L0-24L4-31L10-27Z" fill="#f4ecd8" stroke="#2b1d12" stroke-width=".6"/></g>
+<g id="hs"><rect x="-7" y="-6" width="14" height="10" fill="#efe3c4" stroke="#2b1d12" stroke-width=".8"/><path d="M-9-6L0-15L9-6Z" fill="#8f4a3a" stroke="#2b1d12" stroke-width=".8"/></g>
+<g id="tw"><rect x="-6" y="-26" width="12" height="26" fill="#d8cdb2" stroke="#2b1d12"/><path d="M-8-26L0-40L8-26Z" fill="#7b2d26" stroke="#2b1d12" stroke-width=".7"/><rect x="-1.5" y="-18" width="3" height="6" fill="#2b1d12"/></g>
+<g id="cs"><rect x="-22" y="-18" width="44" height="18" fill="#e5d9bc" stroke="#2b1d12"/><rect x="-30" y="-34" width="12" height="34" fill="#d8cdb2" stroke="#2b1d12"/><rect x="18" y="-34" width="12" height="34" fill="#d8cdb2" stroke="#2b1d12"/><rect x="-8" y="-44" width="16" height="44" fill="#e5d9bc" stroke="#2b1d12"/><path d="M-33-34L-24-48L-15-34ZM15-34L24-48L33-34ZM-10-44L0-62L10-44Z" fill="#7b2d26" stroke="#2b1d12" stroke-width=".7"/><path d="M0-62V-72" stroke="#2b1d12"/><path d="M0-72h10l-3 4 3 4H0Z" fill="#a8793a" stroke="#2b1d12" stroke-width=".5"/><path d="M-5 0V-9a5 5 0 0 1 10 0V0Z" fill="#2b1d12"/></g>
+<g id="of"><rect x="-8" y="-34" width="16" height="34" fill="#aab5b6" stroke="#2b1d12"/><path d="M-5-28h10M-5-21h10M-5-14h10M-5-7h10" stroke="#e9dcc0" stroke-width="2" stroke-dasharray="3 2"/></g>
+<g id="un"><path d="M-22-18L0-32L22-18Z" fill="#efe3c4" stroke="#2b1d12"/><rect x="-20" y="-18" width="40" height="18" fill="#efe3c4" stroke="#2b1d12"/><path d="M-14-16v14M-5-16v14M5-16v14M14-16v14" stroke="#2b1d12" stroke-width="1.6"/></g>
+<g id="fc"><rect x="-20" y="-16" width="40" height="16" fill="#a9876a" stroke="#2b1d12"/><rect x="-14" y="-32" width="6" height="16" fill="#8a6a50" stroke="#2b1d12" stroke-width=".7"/><rect x="6" y="-28" width="6" height="12" fill="#8a6a50" stroke="#2b1d12" stroke-width=".7"/></g>
+<g id="lh"><rect x="-5" y="-30" width="10" height="30" fill="#efe3c4" stroke="#2b1d12"/><rect x="-5" y="-22" width="10" height="6" fill="#7b2d26"/><rect x="-6" y="-36" width="12" height="6" fill="#2b1d12"/><path class="beam" d="M0-33L90-52V-12Z" fill="#d6bb73"/></g>
+<g id="ship"><path d="M-12 0h24l-4 6h-16z" fill="#7b5a34" stroke="#2b1d12" stroke-width=".8"/><path d="M0-1V-18" stroke="#2b1d12"/><path d="M0-18c8 3 9 10 9 15H0zM0-14c-6 2-7 8-7 12H0z" fill="#efe3c4" stroke="#2b1d12" stroke-width=".7"/></g>
+<path id="brd" d="M-5 0q3-4 5 0q2-4 5 0" fill="none" stroke="#2b1d12" stroke-width="1"/>
+<g id="fish"><path d="M-7 0q4-5 9 0q-5 5-9 0zM2 0l5-4v8z" fill="#efe3c4" stroke="#2b1d12" stroke-width=".7"/></g>
+<g id="ser"><path d="M-30 6c4-12 10-12 13 0s9 12 13 0 9-12 13 0" fill="none" stroke="#2b1d12" stroke-width="3" stroke-linecap="round"/><path d="M12 6c0-8 8-12 12-8l-5 2 4 4-6 1z" fill="#2b1d12"/></g>
+<path id="drg" d="M0 0L-12-14-3-7 0-16 4-7 13-12 6 0 16 3 5 3 0 12-4 3-14 4z" fill="#2b1d12"/>
+<g id="fn"><ellipse rx="9" ry="4" fill="#7fa6ad" stroke="#2b1d12" stroke-width=".8"/><path d="M0 0v-8M0-6l-4 4M0-6l4 4" stroke="#2b1d12" fill="none"/></g>
+<g id="co" fill="none" stroke="#2b1d12"><path d="M0 0v42M0 0h42" stroke-width="3"/><path d="M8 8v24M8 8h24" stroke-width=".8"/><circle cx="15" cy="15" r="3" fill="#7b2d26" stroke="none"/></g>
+</defs>
+<rect width="1000" height="640" fill="#4f7c8a"/><rect id="wv" x="-20" width="1040" height="640" fill="url(#wp)"/>
+<use href="#ser" x="62" y="318"/><use href="#ship" x="968" y="574"/><use href="#ship" x="452" y="20"/>
+<use href="#land" fill="none" stroke="#8fb3ba" stroke-width="22" stroke-opacity=".5" filter="url(#ro)"/><use href="#land" fill="#e3d3a8" stroke="#2b1d12" stroke-width="2.2" filter="url(#ro)"/>
+<g><circle cx="500" cy="95" r="34" fill="none" stroke="#2b1d12" stroke-width="1.4"/><circle cx="500" cy="95" r="29" fill="none" stroke="#2b1d12" stroke-width=".5"/><path d="M500 55L507 95L500 135L493 95ZM460 95L500 88L540 95L500 102Z" fill="#efe3c4" stroke="#2b1d12" stroke-width=".8"/><path d="M500 55L507 95H500ZM460 95L500 102V95Z" fill="#7b2d26"/><text x="500" y="49" text-anchor="middle" font-size="14" fill="#2b1d12" font-family="'Almendra SC',serif">N</text></g>
+<path id="rd-pasion" class="rd" d="M300 220Q380 255 440 292"/><path id="rd-talento" class="rd" d="M740 205Q640 235 565 290"/><path id="rd-necesidades" class="rd" d="M300 450Q380 405 440 350"/><path id="rd-oportunidades" class="rd" d="M700 450Q610 405 560 350"/>
+
+<g class="reg" id="g-pasion" data-r="pasion" tabindex="0" role="button" aria-label="Islas de la Pasión"><rect x="20" y="20" width="400" height="250" fill="#000" fill-opacity=".001"/>
+<ellipse class="glow" cx="215" cy="140" rx="205" ry="120" fill="none" stroke="#7b2d26" stroke-width="2.5" stroke-dasharray="6 6"/>
+<g class="art"><g fill="#efe2b5" stroke="#2b1d12" stroke-width=".9"><ellipse cx="120" cy="110" rx="103" ry="63"/><ellipse cx="290" cy="70" rx="83" ry="50"/><ellipse cx="255" cy="195" rx="123" ry="60"/></g>
+<g fill="#a3b985" stroke="#2b1d12" stroke-width=".5"><ellipse cx="120" cy="108" rx="92" ry="52"/><ellipse cx="290" cy="68" rx="72" ry="40"/><ellipse cx="255" cy="193" rx="112" ry="49"/></g>
+<ellipse cx="95" cy="128" rx="22" ry="8" fill="#7fa6ad" stroke="#2b1d12" stroke-width=".6"/><path class="fall" d="M92 85V124M98 85V124" stroke="#f4ecd8" stroke-width="3"/><path d="M80 82h26" stroke="#2b1d12" stroke-width="5"/>
+<g id="p1"></g><g id="p2"></g><g id="p3"></g><use href="#lh" x="300" y="62"/></g>
+<g class="ban" id="b-pasion"></g></g>
+
+<g class="reg" id="g-talento" data-r="talento" tabindex="0" role="button" aria-label="Montañas del Talento"><rect x="590" y="20" width="395" height="250" fill="#000" fill-opacity=".001"/>
+<ellipse class="glow" cx="790" cy="148" rx="195" ry="120" fill="none" stroke="#7b2d26" stroke-width="2.5" stroke-dasharray="6 6"/>
+<g class="art"><ellipse cx="790" cy="150" rx="190" ry="115" fill="#bdb19b" stroke="#2b1d12" stroke-width="1" stroke-dasharray="2 4"/><g id="mt"></g>
+<path d="M715 218L745 192L722 170L762 150L745 126L790 104" fill="none" stroke="#7b2d26" stroke-width="2" stroke-dasharray="3 5"/>
+<ellipse cx="770" cy="215" rx="14" ry="8" fill="#2b1d12"/><use href="#cs" x="860" y="100"/><use href="#tw" x="690" y="150"/><use href="#tw" x="930" y="170"/></g>
+<g class="ban" id="b-talento"></g></g>
+
+<g class="reg" id="g-necesidades" data-r="necesidades" tabindex="0" role="button" aria-label="Bosque de las Necesidades"><rect x="20" y="370" width="400" height="255" fill="#000" fill-opacity=".001"/>
+<ellipse class="glow" cx="220" cy="498" rx="195" ry="120" fill="none" stroke="#7b2d26" stroke-width="2.5" stroke-dasharray="6 6"/>
+<g class="art"><ellipse cx="220" cy="500" rx="190" ry="115" fill="#8aa676" stroke="#2b1d12" stroke-width="1" stroke-dasharray="2 4"/><path d="M60 400C150 450 120 520 220 540S330 600 400 620" fill="none" stroke="#4f7c8a" stroke-width="8"/><path d="M60 400C150 450 120 520 220 540S330 600 400 620" fill="none" stroke="#2b1d12" stroke-width=".6"/>
+<g id="fo"></g><g id="vl"></g><rect x="-15" y="-4" width="30" height="8" fill="#8a6a3c" stroke="#2b1d12" transform="translate(136 481) rotate(-32)"/></g>
+<g class="ban" id="b-necesidades"></g></g>
+
+<g class="reg" id="g-oportunidades" data-r="oportunidades" tabindex="0" role="button" aria-label="Reino de las Oportunidades"><rect x="590" y="370" width="395" height="255" fill="#000" fill-opacity=".001"/>
+<ellipse class="glow" cx="790" cy="498" rx="195" ry="120" fill="none" stroke="#7b2d26" stroke-width="2.5" stroke-dasharray="6 6"/>
+<g class="art"><ellipse cx="790" cy="500" rx="190" ry="115" fill="#d6bb73" stroke="#2b1d12" stroke-width="1" stroke-dasharray="2 4"/><g id="ct"></g>
+<use href="#un" x="690" y="480"/><use href="#fc" x="885" y="445"/><circle class="sm" cx="871" cy="410" r="5" fill="#8f8678"/>
+<path d="M780 440a18 18 0 0 1 36 0z" fill="#7fa6ad" stroke="#2b1d12"/><rect x="778" y="440" width="40" height="6" fill="#aab5b6" stroke="#2b1d12" stroke-width=".8"/>
+<g id="of2"></g><rect x="915" y="574" width="50" height="6" fill="#8a6a3c" stroke="#2b1d12" stroke-width=".6"/></g>
+<g class="ban" id="b-oportunidades"></g></g>
+
+<g class="reg" id="g-ikigai" data-r="ikigai" tabindex="0" role="button" aria-label="Ciudad de Ikigai"><circle cx="500" cy="322" r="92" fill="#000" fill-opacity=".001"/>
+<circle class="glow" cx="500" cy="322" r="100" fill="none" stroke="#7b2d26" stroke-width="2.5" stroke-dasharray="6 6"/>
+<g class="art"><circle cx="500" cy="324" r="72" fill="#dccaa0" stroke="#2b1d12" stroke-width="4"/><circle cx="500" cy="324" r="64" fill="none" stroke="#2b1d12" stroke-width="1" stroke-dasharray="4 3"/>
+<g id="ch"></g><circle cx="500" cy="352" r="14" fill="#efe3c4" stroke="#2b1d12"/><circle cx="500" cy="352" r="4" fill="#a8793a" stroke="#2b1d12" stroke-width=".6"/>
+<use href="#tw" x="500" y="258" transform="translate(0 0) scale(.5)" transform-origin="500 258"/><use href="#cs" x="500" y="336" transform-origin="500 336"/>
+<g id="cl"></g></g><g class="ban" id="b-ikigai"></g></g>
+
+<rect x="6" y="6" width="988" height="628" fill="none" stroke="#2b1d12" stroke-width="3" pointer-events="none"/><rect x="12" y="12" width="976" height="616" fill="none" stroke="#2b1d12" stroke-width=".8" pointer-events="none"/>
+<use href="#co" transform="translate(6 6)"/><use href="#co" transform="translate(994 6) scale(-1 1)"/><use href="#co" transform="translate(6 634) scale(1 -1)"/><use href="#co" transform="translate(994 634) scale(-1 -1)"/>
+<g id="hero" transform="translate(500 374)" pointer-events="none"><g transform="scale(.8)"><path d="M0-24c-5 0-7 4-7 7 0 3 2 5 3 6-4 3-7 8-7 16h22c0-8-3-13-7-16 1-1 3-3 3-6 0-3-2-7-7-7z" fill="#7b2d26" stroke="#2b1d12" stroke-width="1.3"/><path d="M10-20v30" stroke="#2b1d12" stroke-width="1.8"/></g></g><g id="fx" pointer-events="none"></g>
+</svg><div id="hint" role="status"></div></div>
+<div id="dock"></div></div>
+<div id="ov"><div class="sheet"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><div class="book" id="book"></div></div></div><div id="toast" role="status"></div><div id="sheet"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mk=(t,e,d,q)=>({t,e,d,f:q.map(x=>({q:x}))});
+const FM={
+pasion:mk('ISLAS DE LA PASIÓN','','Descubre aquello que despierta tu curiosidad y te hace disfrutar.',['¿Qué actividades disfruto?','¿Qué temas me interesan?','¿Qué cosas haría incluso sin recibir dinero?','¿Qué me gustaría aprender?','¿Qué actividades me hacen perder la noción del tiempo?']),
+talento:mk('MONTAÑAS DEL TALENTO','','Descubre las habilidades que has desarrollado y aquello que se te da bien.',['¿Qué cosas se me dan bien?','¿Qué habilidades personales tengo?','¿En qué situaciones destaco?','¿Qué competencias puedo aportar a una empresa?','¿Qué habilidades me gustaría mejorar?']),
+necesidades:mk('BOSQUE DE LAS NECESIDADES','','Explora cómo puedes contribuir a mejorar la vida de otras personas.',['¿Qué problemas sociales me preocupan?','¿A qué personas me gustaría ayudar?','¿Qué necesidades creo que existen?','¿Qué cambios me gustaría aportar?','¿Cómo podría contribuir a mejorar mi entorno?']),
+oportunidades:mk('REINO DE LAS OPORTUNIDADES','','Descubre cómo convertir tus intereses y competencias en posibilidades profesionales.',['¿Qué profesiones me interesan?','¿En qué sectores podría trabajar?','¿Qué trabajos se relacionan con mis habilidades?','¿Qué oportunidades existen relacionadas con mi formación?','¿Qué profesión o proyecto me gustaría explorar?']),
+ikigai:mk('CIUDAD DE IKIGAI','','Aquí confluyen tus cuatro regiones. Reúne lo que has descubierto.',['Mi Ikigai podría estar relacionado con...','¿Qué conexiones encuentro entre mis cuatro regiones?','¿Qué tipo de trabajo me gustaría desarrollar?','¿Qué competencias puedo aportar?','¿Qué aspecto necesito mejorar?']),
+mision:mk('MISIÓN: EL SIGUIENTE PASO','','Convierte tu viaje en acción: define tu próxima etapa.',['Mi objetivo profesional','Una acción concreta que realizaré','¿Qué recursos o formación necesito?','¿Quién puede ayudarme?','Fecha límite','Mi primer paso para mejorar mi empleabilidad']),
+destino:mk('EL DESTINO DE MI VIAJE','','Tu presentación personal de 60 segundos. Completa cada frase con tus palabras.',['Me interesa profesionalmente...','Mis principales fortalezas son...','Me gustaría contribuir a...','Una oportunidad laboral que quiero explorar es...','Para alcanzar mi objetivo necesito...','Mi primer paso será...'])};
+FM.ikigai.f[0].h='MI PROPÓSITO PROFESIONAL';FM.ikigai.f[0].r=5;FM.mision.f[4].type='date';
+const REGS=['pasion','talento','necesidades','oportunidades'],ORDER=[...REGS,'ikigai','mision','destino'];
+const ico=n=>`<svg class="bi" aria-hidden="true"><use href="#i-${n}"/></svg>`,SUM={pasion:'Mi pasión',talento:'Mi talento',necesidades:'Mi misión',oportunidades:'Mi profesión'};
+let S={},cur=null,pend=null;const K='ikigai-rpg-v1';
+try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},get=id=>S[id]=S[id]||{v:[],l:false},done=id=>get(id).l;
+// mapa
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+function sc(id,sym,n,cx,cy,rx,ry,a,b){const p=[];for(let i=0;i<n;i++){const t=rnd()*6.283,r=Math.sqrt(rnd());p.push([cx+Math.cos(t)*r*rx,cy+Math.sin(t)*r*ry,a+rnd()*(b-a)])}p.sort((u,v)=>u[1]-v[1]);$(id).insertAdjacentHTML('beforeend',p.map(([x,y,s])=>`<use href="#${sym}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})"/>`).join(''))}
+sc('p1','palm',9,120,108,80,40,.8,1.1);sc('p2','palm',6,290,68,60,30,.8,1.1);sc('p3','palm',8,255,196,95,36,.8,1.1);sc('p3','hs',6,250,200,60,24,.9,1.1);sc('p1','hs',3,150,100,40,20,.9,1);
+sc('mt','mtn',17,790,150,170,90,.75,1.5);sc('fo','tree',85,220,495,175,100,.6,1.1);sc('vl','hs',7,110,545,30,16,1,1.2);sc('vl','hs',6,300,450,34,16,1,1.2);
+sc('ct','hs',30,780,495,150,80,.9,1.3);sc('of2','of',9,780,490,150,70,.8,1.1);sc('ch','hs',24,500,326,52,46,.7,1);
+$('ct').insertAdjacentHTML('beforeend','<path d="M640 430Q720 470 790 430T930 470M650 520Q740 545 800 515T930 540" fill="none" stroke="#7a6a3a" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/><rect x="918" y="574" width="4" height="14" fill="#5b4326"/><path d="M922 574v-10l12 4z" fill="#7b2d26" stroke="#2b1d12" stroke-width=".6"/><use href="#ship" x="958" y="612"/><use href="#fn" x="830" y="548"/><use href="#tree" x="700" y="548"/>');
+$('p1').insertAdjacentHTML('beforeend','<ellipse cx="45" cy="58" rx="24" ry="13" fill="#efe2b5" stroke="#2b1d12" stroke-width=".8"/><ellipse cx="45" cy="57" rx="18" ry="8" fill="#a3b985"/><use href="#palm" x="45" y="60"/><rect x="322" y="204" width="44" height="5" fill="#8a6a3c" stroke="#2b1d12" stroke-width=".6"/><use href="#ship" x="60" y="196"/><use href="#ship" x="175" y="254"/><use href="#fish" x="372" y="130"/><use href="#brd" x="210" y="110"/><use href="#brd" x="226" y="100"/>');
+sc('mt','tree',16,790,212,150,26,.5,.8);sc('mt','tw',3,790,120,120,50,.6,.8);$('mt').insertAdjacentHTML('beforeend','<g class="fly"><use href="#drg" x="900" y="52"/></g><use href="#brd" x="745" y="110"/><use href="#brd" x="840" y="170"/>');
+$('vl').insertAdjacentHTML('beforeend','<path d="M110 545Q170 520 230 485Q270 465 300 450" fill="none" stroke="#7a6a3a" stroke-width="2.4" stroke-dasharray="2 5"/><ellipse cx="300" cy="505" rx="26" ry="13" fill="#4f7c8a" stroke="#2b1d12" stroke-width=".8"/><use href="#brd" x="140" y="470"/><use href="#brd" x="250" y="430"/>');
+$('ch').insertAdjacentHTML('beforeend','<path d="M432 324h-8M568 324h8M500 392v8M500 256v-8" stroke="#2b1d12" stroke-width="3"/><rect x="470" y="358" width="9" height="6" fill="#7b2d26" stroke="#2b1d12" stroke-width=".5"/><rect x="521" y="358" width="9" height="6" fill="#4f7c8a" stroke="#2b1d12" stroke-width=".5"/><rect x="476" y="374" width="9" height="6" fill="#3f6b5e" stroke="#2b1d12" stroke-width=".5"/><rect x="515" y="374" width="9" height="6" fill="#a8793a" stroke="#2b1d12" stroke-width=".5"/>');
+$('cl').innerHTML=Array.from({length:16},()=>{const t=rnd()*6.283,r=Math.sqrt(rnd())*66;return`<circle class="lt" cx="${(500+Math.cos(t)*r).toFixed(0)}" cy="${(324+Math.sin(t)*r).toFixed(0)}" r="2" fill="#c9963a" style="animation-delay:${(rnd()*2).toFixed(1)}s"/>`}).join('')+[[500,252],[572,324],[500,396],[428,324]].map(([x,y])=>`<use href="#tw" transform="translate(${x} ${y+10}) scale(.5)"/>`).join('');
+function bn(id,x,y,txt){const w=txt.length*9.6+(id==='ikigai'?50:64);$('b-'+id).innerHTML=`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-15" width="${w}" height="30" fill="#efe3c4" stroke="#2b1d12" stroke-width="1.6"/><rect x="${-w/2+3}" y="-12" width="${w-6}" height="24" fill="none" stroke="#2b1d12" stroke-width=".6"/><use href="#i-${id}" x="${-w/2+8}" y="-10" width="20" height="20"/><text text-anchor="middle" x="10" y="5">${txt}</text><g class="ck" transform="translate(${w/2} -15)"><circle r="9" fill="#3f6b5e" stroke="#2b1d12"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#efe3c4" stroke-width="2"/></g></g>`}
+bn('pasion',225,256,'ISLAS DE LA PASIÓN');bn('talento',790,262,'MONTAÑAS DEL TALENTO');bn('necesidades',220,612,'BOSQUE DE LAS NECESIDADES');bn('oportunidades',790,612,'REINO DE LAS OPORTUNIDADES');bn('ikigai',500,412,'IKIGAI');
+// dock
+$('dock').innerHTML=REGS.map(r=>`<button class="gem" data-g="${r}" title="${FM[r].t}" aria-label="${FM[r].t}">${ico(r)}</button>`).join('')+'<div id="pg"><span id="pt"></span><span id="bar"><i></i></span></div><button class="btn" id="bm">'+ico('mision')+'Misión</button><button class="btn" id="bd"></button><button class="btn alt" id="bx">'+ico('libro')+'Mi Ikigai</button>';
+// ui
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)};
+const dump=h=>ORDER.map(id=>{const F=FM[id],st=get(id);return h?`<h2>${F.t}</h2>`+F.f.map((f,i)=>`<p><i>${f.q}</i><br>${esc(st.v[i]||'—')}</p>`).join(''):F.t+'\n'+F.f.map((f,i)=>f.q+'\n  '+(st.v[i]||'(sin responder)')).join('\n')}).join(h?'':'\n\n');
+function refresh(){const n=REGS.filter(done).length;REGS.forEach(r=>{const d=done(r);document.querySelector(`[data-g=${r}]`).classList.toggle('done',d);$('g-'+r).classList.toggle('done',d);$('rd-'+r).classList.toggle('on',d)});
+$('pt').textContent=n+'/4 regiones';guide(n);$('bar').firstChild.style.width=n*25+'%';const un=n===4;$('bd').innerHTML=ico(un?'destino':'lock')+(un?'El destino de mi viaje':'El destino ('+n+'/4)');$('bd').className='btn'+(un?'':' alt');$('sheet').innerHTML='<h1>El mundo de mi Ikigai</h1>'+dump(true)}
+function lock(l){book.querySelectorAll('textarea,input').forEach(e=>{e.readOnly=l;e.disabled=l&&e.type==='date'});$('sv').hidden=l;$('ed').hidden=!l}
+function summ(){return'<h3 style="border:0;margin-top:8px">Lo que he descubierto</h3>'+REGS.map(r=>{const st=get(r),a=FM[r].f.map((f,i)=>st.v[i]?`<p><small><i>${f.q}</i></small><br>${esc(st.v[i])}</p>`:'').join('');return`<div class="sum"><h4>${ico(r)}${SUM[r]}</h4>${a||`<p class="emp">Aún no has explorado esta región. <button class="btn alt" data-go="${r}">Ir a la región</button></p>`}</div>`}).join('')}
+const book=$('book'),ov=$('ov');
+function show(){const sh=book.parentNode;sh.style.animation='none';sh.offsetWidth;sh.style.animation='';ov.classList.add('on');book.scrollTop=0}
+function open(id){cur=id;const F=FM[id],st=get(id);let h=`<div class="hd"><svg class="emb" aria-hidden="true"><use href="#i-${id}"/></svg><h2>${F.t}</h2></div><svg class="orn" aria-hidden="true"><use href="#orn"/></svg><p class="desc">${F.d}</p>`;if(id==='ikigai')h+=summ();
+F.f.forEach((f,i)=>{if(f.h)h+=`<h3>${f.h}</h3>`;h+=`<label class="q" for="f${i}">${f.q}</label>`+(f.type==='date'?`<input class="f" type="date" id="f${i}">`:`<textarea id="f${i}" rows="${f.r||4}"></textarea>`)});
+h+='<div class="acts"><button class="btn" id="sv">Guardar respuestas</button><button class="btn alt" id="ed">Editar respuestas</button><button class="btn alt" id="bk">Volver al mapa</button></div>';
+book.className='book'+(id==='destino'?' letter':'');book.innerHTML=h;F.f.forEach((f,i)=>$('f'+i).value=st.v[i]||'');lock(st.l);
+book.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{close();go(b.dataset.go)});
+$('sv').onclick=save;$('bk').onclick=close;$('ed').onclick=()=>{st.l=false;persist();lock(false);refresh();toast('Puedes editar tus respuestas.')};show()}
+function save(){const st=get(cur),vs=FM[cur].f.map((f,i)=>$('f'+i).value.trim());st.v=vs;const m=vs.filter(x=>!x).length;persist();
+if(!m){st.l=true;lock(true);if(REGS.includes(cur))pend=cur;toast(REGS.includes(cur)?'¡Región completada! El camino hacia Ikigai se ilumina.':'Guardado. ¡Buen trabajo!')}else toast(`Guardado. Te faltan ${m} respuesta${m>1?'s':''} para completarlo.`);refresh()}
+function close(){ov.classList.remove('on');cur=null;if(pend){const r=pend;pend=null;spark(r);if(REGS.every(done))setTimeout(()=>{spark('ikigai');toast('¡Las cuatro regiones brillan! La ciudad de Ikigai te espera y el destino está desbloqueado.')},900)}}
+function exp(){cur=null;book.className='book';book.innerHTML=`<div class="hd"><svg class="emb" aria-hidden="true"><use href="#i-libro"/></svg><h2>Mi Ikigai completo</h2></div><svg class="orn" aria-hidden="true"><use href="#orn"/></svg><p class="desc">Copia tu viaje entero. Para guardarlo o imprimirlo como PDF, usa Export &gt; PDF en la barra del artefacto.</p><textarea id="ex" rows="14" readonly></textarea><div class="acts"><button class="btn" id="cp">Copiar texto</button><button class="btn alt" id="rs">Borrar todas mis respuestas</button><button class="btn alt" id="bk">Volver al mapa</button></div>`;
+$('ex').value='EL MUNDO DE MI IKIGAI: un viaje hacia mi futuro\n\n'+dump(false);$('bk').onclick=close;
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('ex').value);toast('Texto copiado.')}catch(e){$('ex').select();toast('Texto seleccionado: pulsa copiar en tu dispositivo.')}};
+let c=0;$('rs').onclick=()=>{if(!c++){$('rs').textContent='¿Seguro? Pulsa de nuevo para borrar';return}S={};persist();refresh();close();toast('Respuestas borradas.')};show()}
+book.oninput=e=>{const m=/^f(\d+)$/.exec(e.target.id);if(m&&cur){get(cur).v[+m[1]]=e.target.value;persist()}};
+ov.onclick=e=>{if(e.target===ov)close()};document.onkeydown=e=>{if(e.key==='Escape')close()};
+document.querySelectorAll('.reg').forEach(g=>{g.onclick=()=>go(g.dataset.r);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(g.dataset.r)}}});
+document.querySelectorAll('.gem').forEach(g=>g.onclick=()=>go(g.dataset.g));
+$('bm').onclick=()=>open('mision');$('bx').onclick=exp;
+$('bd').onclick=()=>REGS.every(done)?open('destino'):toast('El destino se desbloquea al completar las cuatro regiones ('+REGS.filter(done).length+'/4).');
+let at=null,walking=false;
+function leg(r,out){return new Promise(res=>{const p=$('rd-'+r),L=p.getTotalLength(),t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:1100,h=$('hero');(function f(n){const t=Math.min(1,(n-t0)/D),q=p.getPointAtLength(out?L*(1-t):L*t);h.setAttribute('transform','translate('+q.x+' '+q.y+')');t<1?requestAnimationFrame(f):res()})(t0)})}
+async function go(id){if(walking)return;if(id!=='ikigai'&&!REGS.includes(id)){open(id);return}walking=true;try{if(at&&at!==id)await leg(at,false);if(id!=='ikigai'&&at!==id)await leg(id,true);at=id==='ikigai'?null:id}finally{walking=false}open(id)}
+function chime(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[523,659,784].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+i*.12;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.12,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.5);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+.55)})}catch(e){}}
+const CT={pasion:[215,140],talento:[790,150],necesidades:[220,500],oportunidades:[790,500],ikigai:[500,322]};
+function spark(r){const [x,y]=CT[r],g=$('fx');for(let i=0;i<26;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','circle'),a=Math.random()*6.28,d=40+Math.random()*80;e.setAttribute('cx',x);e.setAttribute('cy',y);e.setAttribute('r',2+Math.random()*3);e.setAttribute('fill',i%3?'#a8793a':'#7b2d26');g.appendChild(e);e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],{duration:1500,easing:'ease-out'}).onfinish=()=>e.remove()}chime()}
+function guide(n){const nx=REGS.find(r=>!done(r));let t,k=null;if(nx){k=nx;t=(n?'Siguiente parada: ':'Empieza tu viaje: ')+FM[nx].t+' ('+n+'/4). Pulsa la región que brilla.'}else if(!done('ikigai')){k='ikigai';t='Las cuatro regiones brillan. Entra en la ciudad de Ikigai y reúne lo que has descubierto.'}else if(!done('mision'))t='Ya tienes tu propósito. Acepta la misión: el siguiente paso.';else if(!done('destino'))t='Casi llegas: abre «El destino de mi viaje» y escribe tu presentación de 60 segundos.';else t='¡Viaje completado! Abre «Mi Ikigai» para llevarte tu texto.';document.querySelectorAll('.reg').forEach(g=>g.classList.toggle('next',g.dataset.r===k));$('hint').textContent=t}
+function intro(){cur=null;book.className='book';book.innerHTML='<h2>EL MUNDO DE MI IKIGAI</h2><p class="desc">Un viaje hacia mi futuro</p><p style="font-size:18px;line-height:1.5;text-align:center">Cuatro tierras guardan las piezas de tu propósito: lo que amas, lo que se te da bien, lo que el mundo necesita y lo que puede darte trabajo. Recórrelas, responde con tus palabras y descubre la ciudad de Ikigai.</p><div class="acts"><button class="btn" id="go">Comenzar el viaje</button></div>';$('go').onclick=close;show()}
+refresh();if(!S.seen){S.seen=true;persist();intro()}
+</script></body></html>
